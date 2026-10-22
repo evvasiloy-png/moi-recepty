@@ -1,0 +1,338 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../vendor/shadcn-tailwind-4.13.0.css";
+
+:root {
+  --background: #f2eddf;
+  --foreground: #26343a;
+  --card: #fffdf4;
+  --card-foreground: #26343a;
+  --popover: #fffdf4;
+  --popover-foreground: #26343a;
+  --primary: #1e5d91;
+  --primary-foreground: #fffdf4;
+  --secondary: #d9e6d8;
+  --secondary-foreground: #294f50;
+  --muted: #e8e3d6;
+  --muted-foreground: #6f756f;
+  --accent: #dce8ed;
+  --accent-foreground: #194e77;
+  --destructive: #b63e32;
+  --border: #b8b6a9;
+  --input: #9fa9a8;
+  --ring: #1e5d91;
+  --radius: 0.9rem;
+  --enamel: #fffdf4;
+  --cobalt: #1e5d91;
+  --cobalt-dark: #17466b;
+  --soviet-red: #c44735;
+  --mint: #d9e6d8;
+  --tile-line: rgb(45 87 102 / 8%);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 3px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 5px);
+  --font-sans: Arial, "Segoe UI", sans-serif;
+}
+
+* {
+  border-color: var(--border);
+}
+
+::selection {
+  background: #bfd4df;
+  color: var(--cobalt-dark);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, "Segoe UI", sans-serif;
+}
+
+.font-display {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.kitchen-hero {
+  min-height: 18rem;
+  border-bottom: 10px solid #bcd9df !important;
+  background-image:
+    linear-gradient(180deg, transparent 48%, rgb(24 52 58 / 10%) 100%),
+    url("/soviet-kitchen-hero.png");
+  background-position: center;
+  background-size: cover;
+  color: var(--cobalt-dark);
+  box-shadow: 0 7px 22px rgb(35 58 61 / 12%);
+}
+
+.kitchen-hero > div {
+  min-height: inherit;
+}
+
+.account-trigger {
+  position: absolute;
+  z-index: 2;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border: 2px solid var(--cobalt);
+  border-radius: 0.85rem;
+  background: rgb(255 253 244 / 95%);
+  color: var(--cobalt-dark);
+  box-shadow: 0 4px 0 rgb(23 70 107 / 24%);
+  backdrop-filter: blur(4px);
+}
+
+.account-trigger:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.hero-sign {
+  display: grid;
+  width: 100%;
+  max-width: 22rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  border: 2px solid var(--cobalt);
+  border-radius: 1rem;
+  background: rgb(255 253 244 / 96%);
+  padding: 0.75rem;
+  box-shadow:
+    inset 0 0 0 4px #dfe8df,
+    0 5px 0 rgb(23 70 107 / 22%);
+  backdrop-filter: blur(4px);
+}
+
+.hero-sign .hero-action-button {
+  display: flex;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  border: 2px solid var(--cobalt) !important;
+  background: var(--enamel) !important;
+  color: var(--cobalt-dark) !important;
+  padding: 0.65rem;
+  text-align: center;
+  box-shadow: 0 4px 0 rgb(23 70 107 / 22%);
+}
+
+.hero-action-icon {
+  width: 4.75rem;
+  height: 4.75rem;
+}
+
+.hero-action-label {
+  display: block;
+  max-width: 100%;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.08;
+  text-align: center;
+  white-space: normal;
+  text-wrap: balance;
+  -webkit-text-size-adjust: 100%;
+}
+
+[data-slot="button"] {
+  border-radius: 0.75rem !important;
+  font-weight: 700;
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+[data-slot="button"][data-variant="default"] {
+  border: 1.5px solid var(--cobalt-dark);
+  box-shadow: 0 3px 0 var(--cobalt-dark);
+}
+
+[data-slot="button"][data-variant="outline"] {
+  border: 1.5px solid #879a9b;
+  background: var(--enamel);
+  box-shadow: 0 3px 0 rgb(65 91 92 / 18%);
+}
+
+[data-slot="button"]:active {
+  transform: translateY(2px);
+  box-shadow: none !important;
+}
+
+[data-slot="input"],
+[data-slot="textarea"],
+select {
+  border: 1.5px solid #8ea2a3 !important;
+  border-radius: 0.7rem !important;
+  background: var(--enamel) !important;
+  box-shadow:
+    inset 0 0 0 2px rgb(217 230 216 / 75%),
+    0 3px 9px rgb(35 58 61 / 6%);
+}
+
+[data-slot="input"]:focus-visible,
+[data-slot="textarea"]:focus-visible,
+select:focus-visible {
+  border-color: var(--cobalt) !important;
+  box-shadow: 0 0 0 3px rgb(30 93 145 / 15%) !important;
+}
+
+[data-slot="dialog-content"] {
+  border: 2px solid var(--cobalt) !important;
+  border-radius: 1rem !important;
+  /* Keep the entire scrolling surface opaque, including its first open frame. */
+  background: #fffdf4 !important;
+  opacity: 1 !important;
+  isolation: isolate;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 8px 10px 0 rgb(30 70 95 / 20%) !important;
+}
+
+[data-slot="dialog-title"] {
+  color: var(--cobalt-dark);
+}
+
+.action-card {
+  display: flex;
+  min-height: 5rem;
+  align-items: center;
+  gap: 0.85rem;
+  border: 1.5px solid #8ea2a3;
+  border-radius: 1rem;
+  background: var(--enamel);
+  padding: 1rem;
+  text-align: left;
+  box-shadow: 0 5px 0 rgb(65 91 92 / 15%);
+  transition: 160ms ease;
+}
+
+.action-card:hover {
+  transform: translateY(-2px);
+}
+
+.recipe-card {
+  overflow: hidden;
+  border: 1.5px solid #9ba6a1;
+  border-radius: 1rem;
+  background: var(--enamel);
+  box-shadow: 0 5px 0 rgb(72 91 88 / 13%);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.recipe-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 11px 0 rgb(72 91 88 / 14%);
+}
+
+.recipe-card img {
+  transition: transform 350ms ease;
+}
+
+.recipe-card .text-primary {
+  color: var(--soviet-red) !important;
+}
+
+.field-label {
+  display: grid;
+  gap: 0.45rem;
+  color: #2c4b53;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* In link mode, the URL field is the only source input shown before recognition. */
+[role="dialog"]:has(input[type="url"]) div:has(> textarea[placeholder^="Вставьте рецепт целиком"]) {
+  display: none;
+}
+
+nav[aria-label="Категории"] button {
+  border: 1.5px solid #8ea2a3 !important;
+  border-radius: 999px !important;
+  background: var(--enamel);
+  color: #34484d;
+  font-weight: 700;
+  box-shadow: 0 2px 0 rgb(65 91 92 / 14%);
+}
+
+nav[aria-label="Категории"] button.bg-foreground {
+  border-color: var(--cobalt-dark) !important;
+  background: var(--cobalt) !important;
+  color: white !important;
+  box-shadow: 0 3px 0 var(--cobalt-dark);
+}
+
+main h2.font-display {
+  color: var(--cobalt-dark);
+}
+
+.recipe-grid {
+  border: 1.5px solid #abc3c6;
+  border-radius: 1rem;
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 34%) 50%, transparent 50%) 0 0 / 26px 26px,
+    linear-gradient(rgb(255 255 255 / 34%) 50%, transparent 50%) 0 0 / 26px 26px,
+    #cfe1e3;
+}
+
+@media (max-width: 640px) {
+  .kitchen-hero {
+    min-height: 24rem;
+    background-image:
+      linear-gradient(180deg, transparent 62%, rgb(24 52 58 / 8%) 100%),
+      url("/soviet-kitchen-mobile.png");
+    background-position: center;
+    background-size: cover;
+  }
+
+  .hero-sign {
+    max-width: 20rem;
+    border-radius: 1rem;
+  }
+
+  .hero-action-icon {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .hero-action-label {
+    font-size: 1rem;
+  }
+
+  [data-slot="dialog-content"] {
+    border-radius: 1rem !important;
+    box-shadow: 0 -8px 26px rgb(30 70 95 / 20%) !important;
+  }
+
+  .action-card:hover,
+  .recipe-card:hover {
+    transform: none;
+  }
+}
