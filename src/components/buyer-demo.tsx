@@ -1,5 +1,6 @@
 'use client';
 import {useState} from 'react';
+import {RecognitionImport} from './recognition-import';
 import Image from '../demo-image';
 import {ArrowLeft,Camera,Clock3,FileVideo,ImagePlus,Link2,Mic,NotebookPen,Pencil,RotateCcw,Search,Timer,Trash2} from 'lucide-react';
 import {Button} from './ui/button';
@@ -24,14 +25,14 @@ export function BuyerDemo(){
   const [query,setQuery]=useState(''),[category,setCategory]=useState('Все');
   const [detail,setDetail]=useState<DemoRecipe|null>(null),[cooking,setCooking]=useState<DemoRecipe|null>(null);
   const [open,setOpen]=useState(false),[mode,setMode]=useState<Mode>(null),[note,setNote]=useState(demoText);
-  const [filename,setFilename]=useState(''),[url,setUrl]=useState(''),[notice,setNotice]=useState(''),[formError,setFormError]=useState('');
+  const [url,setUrl]=useState(''),[notice,setNotice]=useState(''),[formError,setFormError]=useState('');
   const [editing,setEditing]=useState<DemoRecipe|null>(null);
   const [dinnerOpen,setDinnerOpen]=useState(false),[ingredient,setIngredient]=useState(''),[quick,setQuick]=useState(false),[noOven,setNoOven]=useState(false);
   const categories=['Все',...new Set(recipes.map(recipe=>recipe.category))];
   const shown=visibleRecipes(recipes,category,query,'alphabetical');
   const dinner=dinnerChoices(recipes,{ingredient,maxMinutes:quick?20:null,noOven});
-  function startImport(){setMode(null);setOpen(true);setFilename('');setUrl('');setFormError('');}
-  function changeMode(next:Mode){setMode(next);setFilename('');setFormError('');}
+  function startImport(){setMode(null);setOpen(true);setUrl('');setFormError('');}
+  function changeMode(next:Mode){setMode(next);setFormError('');}
   function saveText(){
     const parsed=extractRecipe(note);
     if(!parsed.ingredients.length||!parsed.steps.length){setFormError('Добавьте разделы «Ингредиенты» и «Приготовление».');return;}
@@ -42,7 +43,7 @@ export function BuyerDemo(){
     if(!editing)return;
     const changed={...editing,title:editing.title.trim(),ingredients:multiline(editing.ingredients.join('\n')),steps:multiline(editing.steps.join('\n'))};
     if(!changed.title||!changed.ingredients.length||!changed.steps.length){setFormError('Укажите название, ингредиенты и приготовление.');return;}
-    setRecipes(current=>current.map(recipe=>recipe.id===changed.id?changed:recipe));setDetail(changed);setEditing(null);setNotice('Изменения сохранены в демонстрации.');
+    setRecipes(current=>current.some(recipe=>recipe.id===changed.id)?current.map(recipe=>recipe.id===changed.id?changed:recipe):[changed,...current]);setDetail(changed);setEditing(null);setNotice('Изменения сохранены в демонстрации.');
   }
   function reset(){setRecipes(freshDemoRecipes());setCategory('Все');setQuery('');setNote(demoText);setNotice('Примеры восстановлены.');}
   return <main className="min-h-screen bg-background pb-16 text-foreground">
@@ -59,7 +60,7 @@ export function BuyerDemo(){
       </div></div>
     </header>
     <div className="recipe-worktop mx-auto max-w-6xl px-4 pt-6 sm:px-8">
-      <p className="text-sm text-muted-foreground">Откройте рецепт → «Готовлю» или «Сохранить в PDF». Через «Добавить рецепт» попробуйте текст и посмотрите варианты загрузки.</p>
+      <p className="text-sm text-muted-foreground">Откройте рецепт → «Готовлю» или «Сохранить в PDF». Через «Добавить рецепт» загрузите материал или вставьте текст рецепта.</p>
       {notice&&<p role="status" className="mt-4 rounded-xl border border-primary/25 bg-card p-3 text-sm text-primary">{notice}</p>}
       <div className="mt-7 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-3xl">Рецепты</h2><label className="relative w-full sm:w-72"><span className="sr-only">Поиск по названию или ингредиенту</span><Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><Input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Название или ингредиент…" className="min-h-11 pl-10"/></label></div>
       <nav aria-label="Категории" className="mt-5 flex flex-wrap gap-2">{categories.map(value=><button key={value} onClick={()=>setCategory(value)} aria-pressed={category===value} className={`min-h-11 rounded-full px-4 py-2 text-sm font-medium ${category===value?'bg-foreground text-background':'border border-border bg-card'}`}>{value}</button>)}</nav>
@@ -67,14 +68,13 @@ export function BuyerDemo(){
     </div>
     <Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
       {mode&&<Button variant="outline" className="min-h-12 w-full justify-start border-2 border-primary text-base text-primary" onClick={()=>changeMode(mode==='audio'||mode==='voice'?'audio-choice':null)}><ArrowLeft/>Назад</Button>}
-      <DialogHeader><DialogTitle className="font-display text-2xl">{mode?headings[mode]:'Новый рецепт'}</DialogTitle><DialogDescription>{mode==='text'?'Вставьте текст или измените пример и сохраните его.':mode?'Посмотрите, как устроен этот способ добавления.':'Выберите способ добавления рецепта.'}</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle className="font-display text-2xl">{mode?headings[mode]:'Новый рецепт'}</DialogTitle><DialogDescription>{mode==='text'?'Вставьте текст или измените пример и сохраните его.':mode?'Выберите материал. Перед сохранением проверьте результат распознавания.':'Выберите способ добавления рецепта.'}</DialogDescription></DialogHeader>
       {mode===null&&<div className="grid grid-cols-2 gap-3">{modes.map(({id,label,icon:Icon})=><Button key={id} variant="outline" className={actionClass} onClick={()=>changeMode(id)}><Icon className="shrink-0"/>{label}</Button>)}</div>}
       {mode==='text'&&<><label className="grid gap-2 font-semibold">Текст рецепта<Textarea value={note} onChange={event=>setNote(event.target.value)} rows={12}/></label><Button className="min-h-12" onClick={saveText}>Сохранить рецепт в демо</Button></>}
       {mode==='audio-choice'&&<div className="grid grid-cols-2 gap-3"><Button variant="outline" className={actionClass} onClick={()=>changeMode('audio')}><Mic/>Загрузить аудио</Button><Button variant="outline" className={actionClass} onClick={()=>changeMode('voice')}><Mic/>Наговорить самому</Button></div>}
-      {(mode==='album'||mode==='photo'||mode==='audio'||mode==='video')&&<label className="grid gap-3 rounded-xl border border-border p-4"><span className="font-semibold">{mode==='audio'?'Выбрать аудиозапись':mode==='video'?'Выбрать видео':'Выбрать фотографии'}</span><input className="block w-full min-w-0 text-sm" type="file" multiple={mode==='album'||mode==='photo'} accept={mode==='audio'?'audio/*':mode==='video'?'video/*':'image/*'} onChange={event=>setFilename(Array.from(event.target.files||[]).map(file=>file.name).join(', '))}/>{filename&&<span role="status" className="break-all text-sm">Выбрано: {filename}. Файл остаётся на вашем устройстве.</span>}</label>}
+      {mode==='video'&&<p className="rounded-xl border border-border p-4 text-sm">Перенос извлечения звука из видео ещё не завершён. Пока загрузите аудиодорожку через «Аудиорецепт».</p>}
       {mode==='link'&&<label className="grid gap-2 font-semibold">Ссылка на рецепт<Input type="url" value={url} onChange={event=>setUrl(event.target.value)} placeholder="https://…"/></label>}
-      {mode==='voice'&&<p className="rounded-xl border border-border p-4 text-sm">В рабочей версии здесь можно надиктовать рецепт и проверить распознанный текст. Демо не запрашивает доступ к микрофону.</p>}
-      {mode&&mode!=='text'&&<p className="rounded-xl bg-primary/10 p-3 text-sm text-primary">Распознавание фото, ссылок и аудио в этой демонстрации отключено. Попробуйте сохранение через «Текст».</p>}
+      {mode&&mode!=='audio-choice'&&mode!=='video'&&<RecognitionImport key={mode} mode={mode} text={note} url={url} onReady={result=>{setOpen(false);setFormError('');setEditing({...result.recipe,id:`demo-${crypto.randomUUID()}`,createdAt:new Date().toISOString()});setNotice(result.questions?.length?result.questions.join(' '):'Рецепт распознан. Проверьте и сохраните его.');}}/>}
       {formError&&<p role="alert" className="text-sm text-destructive">{formError}</p>}
     </DialogContent></Dialog>
     <Dialog open={Boolean(detail)&&!editing&&!cooking} onOpenChange={value=>{if(!value)setDetail(null);}}><DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-2xl">
