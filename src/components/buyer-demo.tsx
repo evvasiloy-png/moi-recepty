@@ -88,6 +88,7 @@ export function BuyerDemo(){
       <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={noOven} onChange={event=>setNoOven(event.target.checked)} className="size-5"/>Без духовки</label>
       <p role="status" className="text-sm">Подходит рецептов: {dinner.length}</p><Button disabled={!dinner.length} className="min-h-12" onClick={()=>{setDetail(chooseDinnerRecipe(dinner,detail?.id));setDinnerOpen(false);}}>Выбрать блюдо</Button>
     </DialogContent></Dialog>
+    <footer className="mx-auto mt-8 max-w-6xl px-4 text-sm"><a className="inline-flex min-h-11 items-center text-primary underline" href="/demo-notice.html">О данных и демонстрации</a><p className="text-muted-foreground">Поля работают локально; загрузка сайта передаёт хостингу технические запросы.</p></footer>
     {cooking&&<RecipeCookingMode recipe={cooking} onClose={()=>setCooking(null)}/>}
   </main>;
 }
