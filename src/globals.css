@@ -78,19 +78,27 @@ body {
 }
 
 .kitchen-hero {
-  min-height: 18rem;
   border-bottom: 10px solid #bcd9df !important;
-  background-image:
-    linear-gradient(180deg, transparent 48%, rgb(24 52 58 / 10%) 100%),
-    url("/soviet-kitchen-hero.png");
-  background-position: center;
-  background-size: cover;
+  background: var(--background);
   color: var(--cobalt-dark);
   box-shadow: 0 7px 22px rgb(35 58 61 / 12%);
 }
 
-.kitchen-hero > div {
-  min-height: inherit;
+/* Let the scene determine its own height: every edge stays in view. */
+.kitchen-scene,
+.kitchen-scene img {
+  display: block;
+  width: 100%;
+}
+
+.kitchen-scene img {
+  height: auto;
+}
+
+.kitchen-hero-actions {
+  display: flex;
+  justify-content: center;
+  padding: 1rem 1rem 1.75rem;
 }
 
 .account-trigger {
@@ -303,13 +311,17 @@ main h2.font-display {
 }
 
 @media (max-width: 640px) {
+  /* Keep both actions below the hanging towel, including on narrow phones. */
   .kitchen-hero {
-    min-height: 24rem;
-    background-image:
-      linear-gradient(180deg, transparent 62%, rgb(24 52 58 / 8%) 100%),
-      url("/soviet-kitchen-mobile.png");
-    background-position: center;
-    background-size: cover;
+    padding-bottom: 5rem;
+  }
+
+  .kitchen-hero-actions {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding-bottom: 1rem;
   }
 
   .hero-sign {

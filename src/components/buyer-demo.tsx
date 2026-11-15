@@ -47,7 +47,11 @@ export function BuyerDemo(){
       </div>
     </section>
     <header className="kitchen-hero relative border-b border-border">
-      <div className="mx-auto flex max-w-6xl items-end justify-center px-4 pb-4 pt-40 sm:px-8 sm:pb-7 sm:pt-36"><div className="hero-sign">
+      <picture className="kitchen-scene">
+        <source media="(max-width: 640px)" srcSet="/soviet-kitchen-mobile.png" width={1086} height={1448}/>
+        <img src="/soviet-kitchen-hero.png" alt="Кухонная полка с растением, эмалированной кастрюлей, кружкой и клетчатым полотенцем" width={2172} height={724} fetchPriority="high"/>
+      </picture>
+      <div className="kitchen-hero-actions"><div className="hero-sign">
         <Button variant="outline" className="hero-action-button" onClick={startImport}><Image src="/soviet-recipe-notebook.png" alt="" width={76} height={76} className="hero-action-icon object-contain"/><span className="hero-action-label font-display">Добавить<br/>рецепт</span></Button>
         <Button variant="outline" className="hero-action-button" onClick={()=>setDinnerOpen(true)}><Image src="/soviet-ladle.png" alt="" width={76} height={76} className="hero-action-icon object-contain"/><span className="hero-action-label font-display">Что<br/>на ужин?</span></Button>
       </div></div>
