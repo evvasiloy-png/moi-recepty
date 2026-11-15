@@ -93,6 +93,8 @@ body {
 
 .kitchen-scene img {
   height: auto;
+  aspect-ratio: 3 / 1;
+  object-fit: contain;
 }
 
 .kitchen-hero-actions {
@@ -311,6 +313,10 @@ main h2.font-display {
 }
 
 @media (max-width: 640px) {
+  .kitchen-scene img {
+    aspect-ratio: 3 / 4;
+  }
+
   /* Keep both actions below the hanging towel, including on narrow phones. */
   .kitchen-hero {
     padding-bottom: 5rem;
