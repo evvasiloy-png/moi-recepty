@@ -9,6 +9,8 @@ import {Dialog,DialogContent,DialogDescription,DialogHeader,DialogTitle} from '.
 import {RecipeCookingMode} from './recipe-cooking-mode';
 import {RecipePdfButton} from './recipe-pdf-button';
 import {freshDemoRecipes,type DemoRecipe} from '@/lib/buyer-demo';
+import {DemoCabinet} from './demo-cabinet';
+import type {RecipeSort} from '@/lib/recipe-collection';
 import {DemoImport} from './demo-import';
 import {visibleRecipes,chooseDinnerRecipe} from '@/lib/recipe-collection';
 import {dinnerChoices} from '@/lib/recipe-cooking';
@@ -18,6 +20,7 @@ const multiline=(value:string)=>value.split('\n').map(line=>line.trim()).filter(
 
 export function BuyerDemo(){
   const [recipes,setRecipes]=useState(freshDemoRecipes);
+  const [sort,setSort]=useState<RecipeSort>('alphabetical'),[cabinet,setCabinet]=useState(false),[previous,setPrevious]=useState<Record<string,DemoRecipe>>({});
   const [query,setQuery]=useState(''),[category,setCategory]=useState('Все');
   const [detail,setDetail]=useState<DemoRecipe|null>(null),[cooking,setCooking]=useState<DemoRecipe|null>(null);
   const [open,setOpen]=useState(false);
@@ -25,7 +28,7 @@ export function BuyerDemo(){
   const [editing,setEditing]=useState<DemoRecipe|null>(null);
   const [dinnerOpen,setDinnerOpen]=useState(false),[ingredient,setIngredient]=useState(''),[quick,setQuick]=useState(false),[noOven,setNoOven]=useState(false);
   const categories=['Все',...new Set(recipes.map(recipe=>recipe.category))];
-  const shown=visibleRecipes(recipes,category,query,'alphabetical');
+  const shown=visibleRecipes(recipes,category,query,sort);
   const dinner=dinnerChoices(recipes,{ingredient,maxMinutes:quick?20:null,noOven});
   function startImport(){setOpen(true);setNotice('');setFormError('');}
   function saveImported(recipe:DemoRecipe){setRecipes(current=>[...current,recipe]);setCategory('Все');setQuery('');setOpen(false);setDetail(recipe);setNotice('Учебный рецепт сохранён. Можно редактировать и открыть «Готовлю».');}
@@ -33,47 +36,53 @@ export function BuyerDemo(){
     if(!editing)return;
     const changed={...editing,title:editing.title.trim(),ingredients:multiline(editing.ingredients.join('\n')),steps:multiline(editing.steps.join('\n'))};
     if(!changed.title||!changed.ingredients.length||!changed.steps.length){setFormError('Укажите название, ингредиенты и приготовление.');return;}
-    setRecipes(current=>current.map(recipe=>recipe.id===changed.id?changed:recipe));setDetail(changed);setEditing(null);setNotice('Изменения сохранены в демонстрации.');
+    const old=recipes.find(r=>r.id===changed.id);if(old)setPrevious(current=>({...current,[changed.id]:structuredClone(old)}));setRecipes(current=>current.map(recipe=>recipe.id===changed.id?changed:recipe));setDetail(changed);setEditing(null);setNotice('Изменения сохранены в демонстрации.');
   }
-  function reset(){setRecipes(freshDemoRecipes());setCategory('Все');setQuery('');setOpen(false);setDetail(null);setCooking(null);setEditing(null);setDinnerOpen(false);setIngredient('');setQuick(false);setNoOven(false);setFormError('');setNotice('Примеры восстановлены. Демонстрацию можно пройти заново.');}
+  function reset(){setRecipes(freshDemoRecipes());setPrevious({});setCabinet(false);setSort('alphabetical');setCategory('Все');setQuery('');setOpen(false);setDetail(null);setCooking(null);setEditing(null);setDinnerOpen(false);setIngredient('');setQuick(false);setNoOven(false);setFormError('');setNotice('Примеры восстановлены. Демонстрацию можно пройти заново.');}
   return <main className="min-h-screen bg-background pb-16 text-foreground">
     <section aria-label="О демонстрации" className="border-b border-border bg-card px-4 py-4">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 sm:px-4">
         <div><h1 className="font-display text-xl text-primary">Мои рецепты · Демонстрация</h1><p className="mt-1 max-w-2xl text-sm text-muted-foreground">Попробуйте создание рецепта без регистрации. Распознавание имитируется на готовых примерах — ИИ не вызывается. Изменения остаются только в этой вкладке.</p></div>
-        <Button variant="outline" className="min-h-11" onClick={reset}><RotateCcw size={17}/>Начать заново</Button>
+        <Button variant="outline" className="min-h-11" onClick={()=>setCabinet(true)}>Кабинет и копия коллекции</Button><Button variant="outline" className="min-h-11" onClick={reset}><RotateCcw size={17}/>Начать заново</Button>
       </div>
     </section>
     <header className="kitchen-hero relative border-b border-border">
       <div className="mx-auto flex max-w-6xl items-end justify-center px-4 pb-4 pt-40 sm:px-8 sm:pb-7 sm:pt-36"><div className="hero-sign">
         <Button variant="outline" className="hero-action-button" onClick={startImport}><Image src="/soviet-recipe-notebook.png" alt="" width={76} height={76} className="hero-action-icon object-contain"/><span className="hero-action-label font-display">Добавить<br/>рецепт</span></Button>
-        <Button variant="outline" className="hero-action-button" onClick={()=>setDinnerOpen(true)}><Image src="/soviet-ladle.png" alt="" width={76} height={76} className="hero-action-icon object-contain"/><span className="hero-action-label font-display">Что<br/>приготовить?</span></Button>
+        <Button variant="outline" className="hero-action-button" onClick={()=>setDinnerOpen(true)}><Image src="/soviet-ladle.png" alt="" width={76} height={76} className="hero-action-icon object-contain"/><span className="hero-action-label font-display">Что<br/>на ужин?</span></Button>
       </div></div>
     </header>
     <div className="recipe-worktop mx-auto max-w-6xl px-4 pt-6 sm:px-8">
-      <p className="text-sm text-muted-foreground">Откройте рецепт → «Готовлю» или «Сохранить в PDF». Нажмите «Добавить рецепт», выберите текст, фото, аудио или ссылку и пройдите учебный сценарий.</p>
+      <p className="text-sm text-muted-foreground">Откройте рецепт → «Готовлю» или «Сохранить в PDF». Нажмите «Добавить рецепт», попробуйте ручной ввод, фото блюда, скриншоты, текст, диктовку, аудио, видео или ссылку и пройдите учебный сценарий.</p>
       {notice&&<p role="status" className="mt-4 rounded-xl border border-primary/25 bg-card p-3 text-sm text-primary">{notice}</p>}
       <div className="mt-7 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-3xl">Рецепты</h2><label className="relative w-full sm:w-72"><span className="sr-only">Поиск по названию или ингредиенту</span><Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><Input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Название или ингредиент…" className="min-h-11 pl-10"/></label></div>
-      <nav aria-label="Категории" className="mt-5 flex flex-wrap gap-2">{categories.map(value=><button key={value} onClick={()=>setCategory(value)} aria-pressed={category===value} className={`min-h-11 rounded-full px-4 py-2 text-sm font-medium ${category===value?'bg-foreground text-background':'border border-border bg-card'}`}>{value}</button>)}</nav>
-      {shown.length?<section className="recipe-grid mt-5 grid grid-cols-2 gap-3 p-3 sm:gap-5 sm:p-5 lg:grid-cols-3" aria-label="Демонстрационные рецепты">{shown.map(recipe=><button key={recipe.id} onClick={()=>setDetail(recipe)} className="recipe-card group text-left"><div className="relative aspect-[4/3] overflow-hidden"><Image src="/soviet-place-setting.png" alt="" fill className="object-cover"/></div><div className="p-3 sm:p-5"><span className="text-[11px] font-semibold uppercase tracking-wider text-primary sm:text-xs">{recipe.category}</span><h3 className="mt-1 font-display text-base leading-tight sm:text-xl">{recipe.title}</h3><p className="mt-3 flex items-center gap-1 text-xs text-muted-foreground sm:text-sm"><Clock3 size={14}/>{recipe.time}</p></div></button>)}</section>:<p className="mt-8 rounded-xl border border-dashed border-border p-8 text-center">Ничего не нашлось. Измените поиск или категорию.</p>}
+      <label className="mt-4 grid max-w-xs gap-2 text-sm">Сортировка<select className="min-h-11 rounded-lg border bg-card px-3" value={sort} onChange={e=>setSort(e.target.value as RecipeSort)}><option value="alphabetical">По алфавиту</option><option value="newest">Сначала новые</option><option value="oldest">Сначала старые</option><option value="simple">Сначала простые</option></select></label><nav aria-label="Категории" className="mt-5 flex flex-wrap gap-2">{categories.map(value=><button key={value} onClick={()=>setCategory(value)} aria-pressed={category===value} className={`min-h-11 rounded-full px-4 py-2 text-sm font-medium ${category===value?'bg-foreground text-background':'border border-border bg-card'}`}>{value}</button>)}</nav>
+      {shown.length?<section className="recipe-grid mt-5 grid grid-cols-2 gap-3 p-3 sm:gap-5 sm:p-5 lg:grid-cols-3" aria-label="Демонстрационные рецепты">{shown.map(recipe=><button key={recipe.id} onClick={()=>setDetail(recipe)} className="recipe-card group text-left"><div className="relative aspect-[4/3] overflow-hidden"><Image src={recipe.image||"/soviet-place-setting.png"} alt="" fill className="object-cover"/></div><div className="p-3 sm:p-5"><span className="text-[11px] font-semibold uppercase tracking-wider text-primary sm:text-xs">{recipe.category}</span><h3 className="mt-1 font-display text-base leading-tight sm:text-xl">{recipe.title}</h3><p className="mt-3 flex items-center gap-1 text-xs text-muted-foreground sm:text-sm"><Clock3 size={14}/>{recipe.time}</p></div></button>)}</section>:<p className="mt-8 rounded-xl border border-dashed border-border p-8 text-center">Ничего не нашлось. Измените поиск или категорию.</p>}
     </div>
+    {cabinet&&<DemoCabinet recipes={recipes} onRestore={r=>{setRecipes(r);setCategory('Все');setQuery('');setPrevious({});}} onClose={()=>setCabinet(false)}/>}
     {open&&<DemoImport onClose={()=>setOpen(false)} onSave={saveImported}/>}
     <Dialog open={Boolean(detail)&&!editing&&!cooking} onOpenChange={value=>{if(!value)setDetail(null);}}><DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-2xl">
-      {detail&&<><DialogHeader><DialogTitle className="font-display text-2xl">{detail.title}</DialogTitle><DialogDescription>{detail.category} · {detail.time}</DialogDescription></DialogHeader>
+      {detail&&<>{notice&&<p role="status" className="rounded-xl bg-secondary p-3 text-sm">{notice}</p>}<DialogHeader><DialogTitle className="font-display text-2xl">{detail.title}</DialogTitle><DialogDescription>{detail.category} · {detail.time}</DialogDescription></DialogHeader>
         <Button className="min-h-12" onClick={()=>setCooking(detail)}><Timer/>Готовлю</Button>
         <section><h3 className="font-display text-xl">Ингредиенты</h3><ul className="mt-3 list-disc space-y-2 pl-5">{detail.ingredients.map((item,index)=><li key={index}>{item}</li>)}</ul></section>
         <section><h3 className="font-display text-xl">Приготовление</h3><ol className="mt-3 list-decimal space-y-3 pl-5">{detail.steps.map((step,index)=><li key={index}>{step}</li>)}</ol></section>
         <RecipePdfButton recipe={detail}/>
+        {detail.source&&<p className="text-sm">Источник: {detail.source}. Подготовленный пример, площадка не опрашивается.</p>}
+        {detail.sourceImages&&<div className="grid grid-cols-3 gap-2">{detail.sourceImages.map((image,i)=><Button key={image} variant="outline" className="h-auto min-h-24 flex-col p-2" onClick={()=>{const changed={...detail,image,sourceImages:[image,...detail.sourceImages!.filter(v=>v!==image)]};setPrevious(p=>({...p,[detail.id]:structuredClone(detail)}));setDetail(changed);setRecipes(r=>r.map(v=>v.id===detail.id?changed:v));}}><img src={image} alt={'Учебное фото '+(i+1)} className="h-12 w-full object-contain"/><span className="text-xs">{image===detail.image?'Обложка':'Сделать обложкой'}</span></Button>)}</div>}
+        <Button variant="outline" onClick={async()=>{try{await navigator.clipboard.writeText([detail.title,'Ингредиенты:',...detail.ingredients,'Приготовление:',...detail.steps].join('\n'));setNotice('Текст рецепта скопирован.');}catch{setNotice('Браузер не разрешил копирование. Выделите текст карточки вручную.');}}}>Скопировать текст рецепта</Button>
+        <Button variant="outline" disabled={!previous[detail.id]} onClick={()=>{const restored=structuredClone(previous[detail.id]);setPrevious(p=>({...p,[detail.id]:structuredClone(detail)}));setDetail(restored);setRecipes(r=>r.map(v=>v.id===restored.id?restored:v));setNotice('Предыдущая версия восстановлена в демо.');}}>Вернуть предыдущую версию</Button>
+        <Button variant="outline" onClick={()=>{setEditing({...detail,ingredients:[...detail.ingredients],steps:[...detail.steps,'Подавайте сразу после приготовления.']});setFormError('');setNotice('Учебная ИИ-правка: добавлен заранее подготовленный шаг подачи. Настоящий ИИ не вызывался.');}}>Попробовать ИИ-правку: добавить подачу</Button>
         <Button variant="outline" className="min-h-12" onClick={()=>{setEditing({...detail,ingredients:[...detail.ingredients],steps:[...detail.steps]});setFormError('');}}><Pencil/>Редактировать</Button>
         <Button variant="outline" className="min-h-11 text-destructive" onClick={()=>{setRecipes(current=>current.filter(recipe=>recipe.id!==detail.id));setDetail(null);setCategory('Все');setNotice('Пример удалён. «Начать заново» вернёт исходную коллекцию.');}}><Trash2/>Удалить пример</Button>
       </>}
     </DialogContent></Dialog>
     <Dialog open={Boolean(editing)} onOpenChange={value=>{if(!value)setEditing(null);}}><DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
       <DialogHeader><DialogTitle className="font-display text-2xl">Редактировать рецепт</DialogTitle><DialogDescription>Изменения сохраняются только до обновления страницы.</DialogDescription></DialogHeader>
-      {editing&&<><label className="grid gap-2 font-semibold">Название<Input value={editing.title} onChange={event=>setEditing({...editing,title:event.target.value})}/></label><label className="grid gap-2 font-semibold">Время<Input value={editing.time} onChange={event=>setEditing({...editing,time:event.target.value})}/></label><label className="grid gap-2 font-semibold">Ингредиенты<Textarea rows={6} value={editing.ingredients.join('\n')} onChange={event=>setEditing({...editing,ingredients:event.target.value.split('\n')})}/></label><label className="grid gap-2 font-semibold">Приготовление<Textarea rows={7} value={editing.steps.join('\n')} onChange={event=>setEditing({...editing,steps:event.target.value.split('\n')})}/></label><Button className="min-h-12" onClick={saveEdit}>Сохранить изменения</Button><Button variant="outline" className="min-h-11" onClick={()=>setEditing(null)}>Отмена</Button></>}
+      {editing&&<>{notice&&<p role="status" className="rounded-xl bg-secondary p-3 text-sm">{notice}</p>}<label className="grid gap-2 font-semibold">Название<Input value={editing.title} onChange={event=>setEditing({...editing,title:event.target.value})}/></label><label className="grid gap-2 font-semibold">Категория<Input value={editing.category} onChange={event=>setEditing({...editing,category:event.target.value})}/></label><label className="grid gap-2 font-semibold">Время<Input value={editing.time} onChange={event=>setEditing({...editing,time:event.target.value})}/></label><label className="grid gap-2 font-semibold">Ингредиенты<Textarea rows={6} value={editing.ingredients.join('\n')} onChange={event=>setEditing({...editing,ingredients:event.target.value.split('\n')})}/></label><label className="grid gap-2 font-semibold">Приготовление<Textarea rows={7} value={editing.steps.join('\n')} onChange={event=>setEditing({...editing,steps:event.target.value.split('\n')})}/></label><Button className="min-h-12" onClick={saveEdit}>Сохранить изменения</Button><Button variant="outline" className="min-h-11" onClick={()=>setEditing(null)}>Отмена</Button></>}
       {formError&&<p role="alert" className="text-sm text-destructive">{formError}</p>}
     </DialogContent></Dialog>
     <Dialog open={dinnerOpen} onOpenChange={setDinnerOpen}><DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
-      <DialogHeader><DialogTitle className="font-display text-2xl">Что приготовить?</DialogTitle><DialogDescription>Подберите блюдо из демонстрационных рецептов.</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle className="font-display text-2xl">Что на ужин?</DialogTitle><DialogDescription>Подберите блюдо из демонстрационных рецептов.</DialogDescription></DialogHeader>
       <label className="grid gap-2 font-semibold">Что есть под рукой?<Input value={ingredient} onChange={event=>setIngredient(event.target.value)} placeholder="Например, томаты"/></label>
       <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={quick} onChange={event=>setQuick(event.target.checked)} className="size-5"/>До 20 минут</label>
       <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={noOven} onChange={event=>setNoOven(event.target.checked)} className="size-5"/>Без духовки</label>

@@ -1,6 +1,6 @@
 export type DemoRecipe = {
   id: string; title: string; category: string; time: string;
-  ingredients: string[]; steps: string[]; createdAt?: string;
+  ingredients: string[]; steps: string[]; createdAt?: string; image?:string; sourceImages?:string[]; source?:string;
 };
 
 // Newly authored examples. Never load the seller's or guests' collections here.
