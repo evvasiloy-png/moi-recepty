@@ -249,6 +249,10 @@ select:focus-visible {
 }
 
 .recipe-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
   overflow: hidden;
   border: 1.5px solid #9ba6a1;
   border-radius: 1rem;

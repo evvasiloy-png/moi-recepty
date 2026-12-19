@@ -36,7 +36,7 @@ export function createRecipePdf(doc:jsPDF,recipe:PdfRecipe,photos:PdfImage[],fon
 }
 function base64(bytes:Uint8Array){let value='';for(let start=0;start<bytes.length;start+=32768)value+=String.fromCharCode(...bytes.subarray(start,start+32768));return btoa(value);}
 let fontTask:Promise<{regular:string;bold:string}>|undefined;
-async function fonts(){if(!fontTask)fontTask=Promise.all(['/fonts/recipe-regular.ttf','/fonts/recipe-bold.ttf'].map(async url=>{const response=await fetch(url);if(!response.ok)throw new Error('Не удалось загрузить шрифт для PDF. Попробуйте ещё раз.');return base64(new Uint8Array(await response.arrayBuffer()));})).then(([regular,bold])=>({regular,bold})).catch(error=>{fontTask=undefined;throw error;});return fontTask;}
+async function fonts(){if(!fontTask)fontTask=Promise.all(['fonts/recipe-regular.ttf','fonts/recipe-bold.ttf'].map(async url=>{const response=await fetch(url);if(!response.ok)throw new Error('Не удалось загрузить шрифт для PDF. Попробуйте ещё раз.');return base64(new Uint8Array(await response.arrayBuffer()));})).then(([regular,bold])=>({regular,bold})).catch(error=>{fontTask=undefined;throw error;});return fontTask;}
 async function loadPhoto(url:string):Promise<PdfImage>{
   const image=new Image();image.crossOrigin='anonymous';
   await new Promise<void>((resolve,reject)=>{const timeout=setTimeout(()=>{image.src='';reject(new Error('Фото недоступно'));},6000);image.onload=()=>{clearTimeout(timeout);resolve();};image.onerror=()=>{clearTimeout(timeout);reject(new Error('Фото недоступно'));};image.src=url;});

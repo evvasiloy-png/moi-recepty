@@ -18,7 +18,7 @@ export function RecipeCookingMode({recipe,onClose}:{recipe:Recipe;onClose:()=>vo
   const previousSession=useRef<string|null>(null);
   const [soundError,setSoundError]=useState(''),[silenced,setSilenced]=useState(false);
   const alarm=()=>{
-    if(!alarmRef.current){const player=new Audio('/sounds/cooking-timer.wav');player.preload='auto';alarmRef.current=new CookingAlarm(player,()=>setSoundError('Звук не запустился. Нажмите «Проверить звук» и проверьте громкость телефона.'));}
+    if(!alarmRef.current){const player=new Audio('sounds/cooking-timer.wav');player.preload='auto';alarmRef.current=new CookingAlarm(player,()=>setSoundError('Звук не запустился. Нажмите «Проверить звук» и проверьте громкость телефона.'));}
     return alarmRef.current;
   };
   const scheduled=()=>{
