@@ -46,6 +46,16 @@ export function BuyerDemo(){
         <Button variant="outline" className="min-h-11" onClick={()=>setCabinet(true)}>Кабинет и копия коллекции</Button><Button variant="outline" className="min-h-11" onClick={reset}><RotateCcw size={17}/>Начать заново</Button>
       </div>
     </section>
+    <section aria-label="С чего начать" className="mx-auto max-w-6xl px-4 pt-6 sm:px-8">
+      <div className="rounded-2xl border-2 border-primary/30 bg-card p-5 shadow-sm sm:p-6">
+        <h2 className="font-display text-2xl text-primary sm:text-3xl">Все ваши рецепты — в одном месте</h2>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed sm:text-base">Собирайте рецепты из текста, фото, видео и голосовых сообщений, готовьте по шагам с таймером и сохраняйте в PDF. Это демонстрация: попробуйте на готовых примерах — без регистрации, данные никуда не отправляются.</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button className="min-h-12" onClick={startImport}>Попробовать: добавить рецепт</Button>
+          <Button variant="outline" className="min-h-12" onClick={()=>setDinnerOpen(true)}>Что на ужин?</Button>
+        </div>
+      </div>
+    </section>
     <header className="kitchen-hero relative border-b border-border">
       <picture className="kitchen-scene">
         <source media="(max-width: 640px)" srcSet="/soviet-kitchen-mobile.png" width={1086} height={1448}/>
@@ -73,6 +83,13 @@ export function BuyerDemo(){
         <RecipePdfButton recipe={detail}/>
         {detail.source&&<p className="text-sm">Источник: {detail.source}. Подготовленный пример, площадка не опрашивается.</p>}
         {detail.sourceImages&&<div className="grid grid-cols-3 gap-2">{detail.sourceImages.map((image,i)=><Button key={image} variant="outline" className="h-auto min-h-24 flex-col p-2" onClick={()=>{const changed={...detail,image,sourceImages:[image,...detail.sourceImages!.filter(v=>v!==image)]};setPrevious(p=>({...p,[detail.id]:structuredClone(detail)}));setDetail(changed);setRecipes(r=>r.map(v=>v.id===detail.id?changed:v));}}><img src={image} alt={'Учебное фото '+(i+1)} className="h-12 w-full object-contain"/><span className="text-xs">{image===detail.image?'Обложка':'Сделать обложкой'}</span></Button>)}</div>}
+        <div className="grid gap-2">
+          <label className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-primary/40 bg-background px-4 py-2 text-center text-sm font-bold shadow-xs hover:bg-accent">
+            Добавить своё фото для карточки
+            <input type="file" accept="image/*" className="sr-only" aria-label="Выбрать фото рецепта с компьютера" onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(!file)return;if(!file.type.startsWith('image/')){setNotice('Выберите файл-изображение: JPEG, PNG и т. п.');return;}const image=URL.createObjectURL(file);const changed={...detail,image,sourceImages:[image,...(detail.sourceImages||[]).filter(v=>v!==image)]};setPrevious(p=>({...p,[detail.id]:structuredClone(detail)}));setDetail(changed);setRecipes(r=>r.map(v=>v.id===detail.id?changed:v));setNotice('Фото «'+file.name+'» загружено и стало обложкой карточки. Учебная демонстрация: фото читается только в этой вкладке и никуда не отправляется.');}}/>
+          </label>
+          <p className="text-xs text-muted-foreground">Демонстрация загрузки фото для карточки: выберите файл на компьютере — он покажется здесь же, в этой вкладке, и пропадёт после обновления страницы.</p>
+        </div>
         <Button variant="outline" onClick={async()=>{try{await navigator.clipboard.writeText([detail.title,'Ингредиенты:',...detail.ingredients,'Приготовление:',...detail.steps].join('\n'));setNotice('Текст рецепта скопирован.');}catch{setNotice('Браузер не разрешил копирование. Выделите текст карточки вручную.');}}}>Скопировать текст рецепта</Button>
         <Button variant="outline" disabled={!previous[detail.id]} onClick={()=>{const restored=structuredClone(previous[detail.id]);setPrevious(p=>({...p,[detail.id]:structuredClone(detail)}));setDetail(restored);setRecipes(r=>r.map(v=>v.id===restored.id?restored:v));setNotice('Предыдущая версия восстановлена в демо.');}}>Вернуть предыдущую версию</Button>
         <Button variant="outline" onClick={()=>{setEditing({...detail,ingredients:[...detail.ingredients],steps:[...detail.steps,'Подавайте сразу после приготовления.']});setFormError('');setNotice('Учебная ИИ-правка: добавлен заранее подготовленный шаг подачи. Настоящий ИИ не вызывался.');}}>Попробовать ИИ-правку: добавить подачу</Button>
