@@ -49,11 +49,7 @@ export function BuyerDemo(){
     <section aria-label="С чего начать" className="mx-auto max-w-6xl px-4 pt-6 sm:px-8">
       <div className="rounded-2xl border-2 border-primary/30 bg-card p-5 shadow-sm sm:p-6">
         <h2 className="font-display text-2xl text-primary sm:text-3xl">Все ваши рецепты — в одном месте</h2>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed sm:text-base">Собирайте рецепты из текста, фото, видео и голосовых сообщений, готовьте по шагам с таймером и сохраняйте в PDF. Это демонстрация: попробуйте на готовых примерах — без регистрации, данные никуда не отправляются.</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button className="min-h-12" onClick={startImport}>Попробовать: добавить рецепт</Button>
-          <Button variant="outline" className="min-h-12" onClick={()=>setDinnerOpen(true)}>Что на ужин?</Button>
-        </div>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed sm:text-base">Собирайте рецепты из текста, фото, видео и голосовых сообщений, готовьте по шагам с таймером и сохраняйте в PDF.</p>
       </div>
     </section>
     <header className="kitchen-hero relative border-b border-border">
