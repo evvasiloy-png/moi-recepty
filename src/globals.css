@@ -317,13 +317,16 @@ main h2.font-display {
 }
 
 @media (max-width: 640px) {
+  /* На телефоне обрезаем пустую стену под полкой: сцена ниже, кнопки ближе к полке. */
   .kitchen-scene img {
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 3 / 3;
+    object-fit: cover;
+    object-position: 50% 0;
   }
 
   /* Keep both actions below the hanging towel, including on narrow phones. */
   .kitchen-hero {
-    padding-bottom: 5rem;
+    padding-bottom: 2.5rem;
   }
 
   .kitchen-hero-actions {
