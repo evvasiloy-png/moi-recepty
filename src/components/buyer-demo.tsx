@@ -1,7 +1,7 @@
 'use client';
 import {useState} from 'react';
 import Image from '../demo-image';
-import {Clock3,Pencil,RotateCcw,Search,Timer,Trash2} from 'lucide-react';
+import {Clock3,ImagePlus,Pencil,RotateCcw,Search,Timer,Trash2} from 'lucide-react';
 import {Button} from './ui/button';
 import {Input} from './ui/input';
 import {Textarea} from './ui/textarea';
@@ -25,6 +25,7 @@ export function BuyerDemo(){
   const [query,setQuery]=useState(''),[category,setCategory]=useState('Все');
   const [detail,setDetail]=useState<DemoRecipe|null>(null),[cooking,setCooking]=useState<DemoRecipe|null>(null);
   const [open,setOpen]=useState(false);
+  const [photoPicker,setPhotoPicker]=useState(false);
   const [notice,setNotice]=useState(''),[formError,setFormError]=useState('');
   const [editing,setEditing]=useState<DemoRecipe|null>(null);
   const [dinnerOpen,setDinnerOpen]=useState(false),[ingredient,setIngredient]=useState(''),[quick,setQuick]=useState(false),[noOven,setNoOven]=useState(false);
@@ -72,7 +73,7 @@ export function BuyerDemo(){
     </div>
     {cabinet&&<DemoCabinet recipes={recipes} onRestore={r=>{setRecipes(r);setCategory('Все');setQuery('');setPrevious({});}} onClose={()=>setCabinet(false)}/>}
     {open&&<DemoImport onClose={()=>setOpen(false)} onSave={saveImported}/>}
-    <Dialog open={Boolean(detail)&&!editing&&!cooking} onOpenChange={value=>{if(!value)setDetail(null);}}><DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-2xl">
+    <Dialog open={Boolean(detail)&&!editing&&!cooking} onOpenChange={value=>{if(!value){setDetail(null);setPhotoPicker(false);}}}><DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-2xl">
       {detail&&<>{notice&&<p role="status" className="rounded-xl bg-secondary p-3 text-sm">{notice}</p>}<DialogHeader><DialogTitle className="font-display text-2xl">{detail.title}</DialogTitle><DialogDescription>{detail.category} · {detail.time}</DialogDescription></DialogHeader>
         <Button className="min-h-12" onClick={()=>setCooking(detail)}><Timer/>Готовлю</Button>
         <section><h3 className="font-display text-xl">Ингредиенты</h3><ul className="mt-3 list-disc space-y-2 pl-5">{detail.ingredients.map((item,index)=><li key={index}>{item}</li>)}</ul></section>
@@ -81,10 +82,8 @@ export function BuyerDemo(){
         {detail.source&&<p className="text-sm">Источник: {detail.source}. Подготовленный пример, площадка не опрашивается.</p>}
         {detail.sourceImages&&<div className="grid grid-cols-3 gap-2">{detail.sourceImages.map((image,i)=><Button key={image} variant="outline" className="h-auto min-h-24 flex-col p-2" onClick={()=>{const changed={...detail,image,sourceImages:[image,...detail.sourceImages!.filter(v=>v!==image)]};setPrevious(p=>({...p,[detail.id]:structuredClone(detail)}));setDetail(changed);setRecipes(r=>r.map(v=>v.id===detail.id?changed:v));}}><img src={image} alt={'Фото '+(i+1)} className="h-12 w-full object-contain"/><span className="text-xs">{image===detail.image?'Обложка':'Сделать обложкой'}</span></Button>)}</div>}
         <div className="grid gap-2">
-          <label className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-primary/40 bg-background px-4 py-2 text-center text-sm font-bold shadow-xs hover:bg-accent">
-            Добавить фото
-            <input type="file" accept="image/*" className="sr-only" aria-label="Выбрать фото рецепта с компьютера" onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(!file)return;if(!file.type.startsWith('image/')){setNotice('Выберите файл-изображение: JPEG, PNG и т. п.');return;}const image=URL.createObjectURL(file);const changed={...detail,image,sourceImages:[image,...(detail.sourceImages||[]).filter(v=>v!==image)]};setPrevious(p=>({...p,[detail.id]:structuredClone(detail)}));setDetail(changed);setRecipes(r=>r.map(v=>v.id===detail.id?changed:v));setNotice('Фото «'+file.name+'» загружено и стало обложкой карточки. Учебная демонстрация: фото читается только в этой вкладке и никуда не отправляется.');}}/>
-          </label>
+          <Button variant="outline" className="min-h-11" aria-expanded={photoPicker} onClick={()=>setPhotoPicker(v=>!v)}><ImagePlus size={17}/>Добавить фото</Button>
+          {photoPicker&&<fieldset className="grid gap-2 rounded-xl border border-border p-3"><legend className="px-1 text-sm font-semibold">Демонстрационные фото</legend><p className="text-xs text-muted-foreground">Выберите готовое фото — оно станет обложкой карточки. Личные файлы с устройства не открываются.</p><div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{cardImages.map(item=><button key={item.src} type="button" aria-label={item.label} aria-pressed={detail.image===item.src} title={item.label} onClick={()=>{const changed={...detail,image:item.src,sourceImages:[item.src,...(detail.sourceImages||[]).filter(v=>v!==item.src)]};setPrevious(p=>({...p,[detail.id]:structuredClone(detail)}));setDetail(changed);setRecipes(r=>r.map(v=>v.id===detail.id?changed:v));setPhotoPicker(false);setNotice('Фото «'+item.label+'» стало обложкой карточки. Демонстрация: используется заранее подготовленное фото, файлы с устройства не открываются.');}} className={`overflow-hidden rounded-xl border-2 p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${detail.image===item.src?'border-primary':'border-transparent'}`}><img src={item.src} alt={item.label} className="aspect-[4/3] w-full object-cover"/><span className="sr-only">{item.label}</span></button>)}</div></fieldset>}
         </div>
         <Button variant="outline" onClick={async()=>{try{await navigator.clipboard.writeText([detail.title,'Ингредиенты:',...detail.ingredients,'Приготовление:',...detail.steps].join('\n'));setNotice('Текст рецепта скопирован.');}catch{setNotice('Браузер не разрешил копирование. Выделите текст карточки вручную.');}}}>Скопировать текст рецепта</Button>
         <Button variant="outline" disabled={!previous[detail.id]} onClick={()=>{const restored=structuredClone(previous[detail.id]);setPrevious(p=>({...p,[detail.id]:structuredClone(detail)}));setDetail(restored);setRecipes(r=>r.map(v=>v.id===restored.id?restored:v));setNotice('Предыдущая версия восстановлена в демо.');}}>Вернуть предыдущую версию</Button>
