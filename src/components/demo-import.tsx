@@ -38,7 +38,7 @@ export function DemoImport({onClose,onSave}:{onClose:()=>void;onSave:(recipe:Dem
  <label className="grid gap-2 font-semibold">Последовательность приготовления<Textarea rows={6} value={draft.steps.join('\n')} onChange={e=>setDraft({...draft,steps:e.target.value.split('\n')})}/></label>
  <DemoPhotoPicker value={draft.image} filled={draft.image} onPick={item=>setDraft({...draft,image:item.src,sourceImages:[item.src,...(draft.sourceImages||[]).filter(v=>v!==item.src)]})} onRemove={()=>{const rest=(draft.sourceImages||[]).filter(v=>v!==draft.image);setDraft({...draft,image:rest[0]||undefined,sourceImages:rest.length?rest:undefined});}}/>
  {error&&<p role="alert" className="text-destructive">{error}</p>}
- <Button className="min-h-12" onClick={save}>{example?.recipes?'Сохранить два отдельных рецепта':'Сохранить в демонстрационную коллекцию'}</Button><Button variant="outline" onClick={back}>Другой пример</Button>
+ <Button className="min-h-12" onClick={save}>{example?.recipes?'Сохранить два отдельных рецепта':'Сохранить'}</Button><Button variant="outline" onClick={back}>Другой пример</Button>
  </>}
  <p className="text-xs text-muted-foreground">Всё хранится в памяти этой вкладки. «Начать заново» восстановит исходную коллекцию.</p>
  </DialogContent></Dialog>
