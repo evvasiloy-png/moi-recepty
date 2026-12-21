@@ -51,7 +51,17 @@ pnpm run preview
 
 ## Где что лежит на GitHub
 
+Репозиторий: https://github.com/evvasiloy-png/moi-recepty
+
 - ветка **main** — исходники демо (эта папка: src, public, package.json и т. д.);
+- ветка **original** — оригинал: актуальная версия как есть (то же, что main);
+- ветка **seller** — для продавца: то же + `docs/ПРОДАЖА.md` (что продаётся, состав
+  передачи, цена, площадки, объявление, чек-лист);
+- ветка **curator** — для куратора: то же + `docs/ПАСПОРТ-РАЗРАБОТКИ.md`
+  (что сделано, история, что осталось) и `docs/КАК-ПРОВЕРИТЬ.md` (сценарий проверки);
+- ветка **feat/interactive-buyer-demo** — ранняя версия интерактивного демо для покупателя;
+- ветка **prepare-timeweb-cloudru-server** — доработка: Dockerfile, README и
+  `SERVER_PREPARATION.md` для размещения на Timeweb Cloud + Cloud.ru (не развёрнуто);
 - ветка **gh-pages** — собранный сайт (результат `pnpm run build`); именно её показывает
   GitHub Pages: https://evvasiloy-png.github.io/moi-recepty/
 
